@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Inventario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Panel de Login -->
+    <div id="loginPanel" class="login-container">
+        <div class="login-box">
+            <div class="text-center mb-4">
+                <i class="bi bi-box-seam login-icon"></i>
+                <h2>Gestión de Inventario</h2>
+                <p class="text-muted">Sistema de Control de Stock</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="loginUser" class="form-label">Usuario</label>
+                    <input type="text" class="form-control" id="loginUser" placeholder="Ingrese su usuario" required>
+                </div>
+                <div class="mb-3">
+                    <label for="loginPassword" class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="Ingrese su contraseña" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+            </form>
+
+            <button class="btn btn-outline-primary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#registerUserModal">
+                <i class="bi bi-person-plus"></i> Crear Nueva Cuenta
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Contenido Principal (se mostrará después del login) -->
+    <div id="mainContent" class="main-content" style="display: none;">
+        <nav class="navbar navbar-dark sticky-top" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED);">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1">
+                    <i class="bi bi-box-seam"></i> Gestión de Inventario
+                </span>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge" style="background: linear-gradient(135deg, #FFE5B5, #FFD99B); color: #5a4a2a;" id="roleDisplay">Rol: Admin</span>
+                    <span class="badge" style="background: linear-gradient(135deg, #7FC97F, #9AD89A); color: white;" id="totalProductosBadge">Productos: 0</span>
+                    <span class="badge" style="background: linear-gradient(135deg, #8BC7E3, #A8D5ED); color: white;" id="usuarioDisplay">Usuario: Admin</span>
+                    <button class="btn btn-sm btn-outline-light" id="logoutBtn" title="Cerrar sesión">
+                        <i class="bi bi-box-arrow-right"></i> Salir
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+            <!-- Navegación por pestañas -->
+            <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="productos-tab" data-bs-toggle="tab" data-bs-target="#productos" type="button" role="tab" aria-controls="productos" aria-selected="true">
+                        <i class="bi bi-box"></i> Productos
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="movimientos-tab" data-bs-toggle="tab" data-bs-target="#movimientos" type="button" role="tab" aria-controls="movimientos" aria-selected="false">
+                        <i class="bi bi-arrow-left-right"></i> Movimientos
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reportes-tab" data-bs-toggle="tab" data-bs-target="#reportes" type="button" role="tab" aria-controls="reportes" aria-selected="false">
+                        <i class="bi bi-graph-up"></i> Reportes
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="papeleraTabItem" style="display: none;">
+                    <button class="nav-link" id="papelera-tab" data-bs-toggle="tab" data-bs-target="#papelera" type="button" role="tab" aria-controls="papelera" aria-selected="false">
+                        <i class="bi bi-trash"></i> Papelera
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="adminTabItem" style="display: none;">
+                    <button class="nav-link" id="admin-tab" data-bs-toggle="tab" data-bs-target="#admin" type="button" role="tab" aria-controls="admin" aria-selected="false">
+                        <i class="bi bi-gear"></i> Administración
+                    </button>
+                </li>
+            </ul>
+
+        <!-- Contenido de pestañas -->
+        <div class="tab-content" id="mainTabsContent">
+            <!-- Pestaña de Productos -->
+            <div class="tab-pane fade show active" id="productos" role="tabpanel" aria-labelledby="productos-tab">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h3>Gestor de Productos</h3>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED); color: white; font-weight: 600; border: none;" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                            <i class="bi bi-plus-circle"></i> Agregar Producto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Buscador y filtro -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="searchProductos" placeholder="Buscar productos...">
+                    </div>
+                </div>
+
+                <!-- Tabla de productos -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Valor Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productosTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">No hay productos registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña de Movimientos -->
+            <div class="tab-pane fade" id="movimientos" role="tabpanel" aria-labelledby="movimientos-tab">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h3>Registrar Movimientos</h3>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn" style="background: linear-gradient(135deg, #7FC97F, #9AD89A); color: white; font-weight: 600; border: none;" data-bs-toggle="modal" data-bs-target="#addMovementModal">
+                            <i class="bi bi-plus-circle"></i> Nuevo Movimiento
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <select class="form-select" id="filterTipo">
+                            <option value="">Todos los tipos</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="salida">Salida</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="date" class="form-control" id="filterFecha">
+                    </div>
+                </div>
+
+                <!-- Tabla de movimientos -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Motivo</th>
+                                <th>Usuario</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movimientosTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">No hay movimientos registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña de Reportes -->
+            <div class="tab-pane fade" id="reportes" role="tabpanel" aria-labelledby="reportes-tab">
+                <h3 class="mb-4">Reportes y Análisis</h3>
+
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h6 class="card-title">Total de Productos</h6>
+                                <h3 id="reportTotalProductos">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h6 class="card-title">Valor del Inventario</h6>
+                                <h3 id="reportValorInventario">$0.00</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <h6 class="card-title">Stock Bajo</h6>
+                                <h3 id="reportStockBajo">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h6 class="card-title">Total Movimientos</h6>
+                                <h3 id="reportTotalMovimientos">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5>Productos con Stock Bajo</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="reportStockBajoList">
+                                    <p class="text-muted text-center">Sin productos con stock bajo</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5>Top 5 Productos por Valor</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="reportTop5Productos">
+                                    <p class="text-muted text-center">Sin datos disponibles</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                <h5>Movimientos Recientes</h5>
+                                <button class="btn btn-sm btn-light" id="exportarReportBtn">
+                                    <i class="bi bi-download"></i> Exportar
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Tipo</th>
+                                                <th>Producto</th>
+                                                <th>Cantidad</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="reportMovimientosRecientes">
+                                            <tr>
+                                                <td colspan="4" class="text-center text-muted">Sin movimientos</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña de Papelera (solo para Admin) -->
+            <div class="tab-pane fade" id="papelera" role="tabpanel" aria-labelledby="papelera-tab">
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <h3>Papelera de Productos</h3>
+                        <p class="text-muted">Aquí se muestran los productos eliminados. Puede recuperarlos o eliminarlos permanentemente.</p>
+                    </div>
+                </div>
+
+                <!-- Tabla de papelera -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-warning">
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Fecha Eliminación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="papeleraTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No hay productos en la papelera</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña de Administración (solo para Admin) -->
+            <div class="tab-pane fade" id="admin" role="tabpanel" aria-labelledby="admin-tab">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h3>Panel de Administración</h3>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED); color: white; font-weight: 600; border: none;" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                            <i class="bi bi-person-plus"></i> Nuevo Usuario
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla de usuarios -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Fecha de Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usuariosTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Cargando usuarios...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+            <!-- Modal: Agregar/Editar Producto -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED) !important;">
+                    <h5 class="modal-title" id="addProductModalTitle">Agregar Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="formAddProduct">
+                    <div class="modal-body">
+                        <input type="hidden" id="productIdEdit">
+                        
+                        <div class="mb-3">
+                            <label for="productCode" class="form-label">Código del Producto</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="productCode" placeholder="Dejar vacío para auto-generar">
+                                <button type="button" class="btn btn-outline-secondary" id="generateProductCode" title="Auto-generar código">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productName" class="form-label">Nombre del Producto *</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productQuantity" class="form-label">Cantidad *</label>
+                            <input type="number" class="form-control" id="productQuantity" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productPrice" class="form-label">Precio Unitario ($) *</label>
+                            <input type="number" class="form-control" id="productPrice" min="0" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productMinStock" class="form-label">Stock Mínimo</label>
+                            <input type="number" class="form-control" id="productMinStock" min="0" value="5">
+                        </div>
+                        <div class="mb-3">
+                            <label for="productCategory" class="form-label">Categoría</label>
+                            <input type="text" class="form-control" id="productCategory" placeholder="Ej: Electrónica, Ropa...">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED); color: white; font-weight: 600; border: none;">Guardar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Registrar Movimiento -->
+    <div class="modal fade" id="addMovementModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white" style="background: linear-gradient(135deg, #7FC97F, #9AD89A) !important;">
+                    <h5 class="modal-title">Registrar Movimiento</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="formAddMovement">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="movementType" class="form-label">Tipo de Movimiento *</label>
+                            <select class="form-select" id="movementType" required>
+                                <option value="">Seleccionar tipo...</option>
+                                <option value="entrada">Entrada (Compra/Devolución)</option>
+                                <option value="salida">Salida (Venta/Ajuste)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementProduct" class="form-label">Producto *</label>
+                            <select class="form-select" id="movementProduct" required>
+                                <option value="">Seleccionar producto...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementQuantity" class="form-label">Cantidad *</label>
+                            <input type="number" class="form-control" id="movementQuantity" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementReason" class="form-label">Motivo/Descripción</label>
+                            <input type="text" class="form-control" id="movementReason" placeholder="Ej: Compra a proveedor, Venta a cliente...">
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementUser" class="form-label">Usuario</label>
+                            <input type="text" class="form-control" id="movementUser" placeholder="Nombre del usuario">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn" style="background: linear-gradient(135deg, #7FC97F, #9AD89A); color: white; font-weight: 600; border: none;">Registrar Movimiento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Eliminación -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #E89B9B, #F0B0B0);">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteMessage">¿Está seguro de que desea eliminar este elemento?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn" style="background: linear-gradient(135deg, #E89B9B, #F0B0B0); color: white; font-weight: 600; border: none;" id="confirmDeleteBtn">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Crear Usuario desde Login -->
+    <div class="modal fade" id="registerUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #7FC97F, #9AD89A);">
+                    <h5 class="modal-title">Crear Nueva Cuenta</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="formRegisterUser">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="registerUsername" class="form-label">Usuario *</label>
+                            <input type="text" class="form-control" id="registerUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">Contraseña *</label>
+                            <input type="password" class="form-control" id="registerPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerConfirmPassword" class="form-label">Confirmar Contraseña *</label>
+                            <input type="password" class="form-control" id="registerConfirmPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerRole" class="form-label">Rol *</label>
+                            <select class="form-select" id="registerRole" required>
+                                <option value="">Seleccionar rol...</option>
+                                <option value="admin">Administrador</option>
+                                <option value="empleado">Empleado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn" style="background: linear-gradient(135deg, #7FC97F, #9AD89A); color: white; font-weight: 600; border: none;">Crear Cuenta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Agregar/Editar Usuario -->
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED) !important;">
+                    <h5 class="modal-title">Crear Nuevo Usuario</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="formAddUser">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="newUsername" class="form-label">Usuario *</label>
+                            <input type="text" class="form-control" id="newUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">Contraseña *</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newUserRole" class="form-label">Rol *</label>
+                            <select class="form-select" id="newUserRole" required>
+                                <option value="">Seleccionar rol...</option>
+                                <option value="admin">Administrador</option>
+                                <option value="empleado">Empleado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn" style="background: linear-gradient(135deg, #6DB4E8, #A8D5ED); color: white; font-weight: 600; border: none;">Crear Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
